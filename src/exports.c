@@ -1,29 +1,17 @@
-#define STRICT_R_HEADERS
-#define R_NO_REMAP
-#include <Rinternals.h>
+#include "rjs.h"
+#include "rjs_runtime.h"
 
-#include <quickjs.h>
-
-static JSRuntime* rjs_runtime = NULL;
-
-void rjs_c_init(void)
-{
-    rjs_runtime = JS_NewRuntime();
-}
+static R_CallMethodDef CallEntries[] = {
+    { "rjs_c_version", (DL_FUNC)rjs_c_version, 0 },
+    { "rjs_c_context", (DL_FUNC)rjs_c_context, 0 },
+    { NULL, NULL, 0 }
+};
 
 void R_init_rjs(DllInfo* dll)
 {
-    R_registerRoutines(dll, NULL, NULL, NULL, NULL);
+    R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
     rjs_c_init();
-}
-
-void rjs_c_deinit(void)
-{
-    if (rjs_runtime != NULL) {
-        JS_FreeRuntime(rjs_runtime);
-        rjs_runtime = NULL;
-    }
 }
 
 void R_unload_rjs(DllInfo* dll)
